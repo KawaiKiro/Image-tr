@@ -146,8 +146,10 @@ private fun PageView(page: PageState, onRetry: () -> Unit) {
  */
 @Composable
 private fun ZoomableImage(model: Any?, onHold: (Boolean) -> Unit) {
-    var scale by remember(model) { mutableFloatStateOf(1f) }
-    var offset by remember(model) { mutableStateOf(Offset.Zero) }
+    // 원본/번역본을 바꿔 보여 줄 때도 같은 확대 상태를 유지한다.
+    // (제스처 처리기가 이 상태 객체를 계속 붙잡고 있으므로 model 에 따라 새로 만들면 안 된다.)
+    var scale by remember { mutableFloatStateOf(1f) }
+    var offset by remember { mutableStateOf(Offset.Zero) }
     var size by remember { mutableStateOf(IntSize.Zero) }
 
     fun clamp(o: Offset): Offset {

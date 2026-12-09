@@ -135,13 +135,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             _notice.value = R.string.home_busy
             return
         }
-        if (!_hasKey.value) {
-            _notice.value = R.string.home_no_key
-            go(Screen.SETTINGS)
-            return
-        }
         val app = getApplication<Application>()
         viewModelScope.launch {
+            // 저장된 키를 직접 확인한다(앱을 막 켠 직후에는 _hasKey 가 아직 채워지지 않았을 수 있다).
+            if (withContext(Dispatchers.IO) { keyVault.load() } == null) {
+                _notice.value = R.string.home_no_key
+                go(Screen.SETTINGS)
+                return@launch
+            }
             val ordered = withContext(Dispatchers.IO) {
                 // 앱을 다시 켠 뒤에도 원본을 보여 주고 다시 번역할 수 있도록 읽기 권한을 유지한다.
                 uris.forEach { uri ->
