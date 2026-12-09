@@ -1,0 +1,47 @@
+package com.mangatranslate.app.text
+
+import com.mangatranslate.app.model.SourceLang.EN
+import com.mangatranslate.app.model.SourceLang.JA
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class TextCleanerTest {
+    @Test fun `all-caps lines are joined and turned into sentence case`() {
+        assertEquals(
+            "I don't know what you mean.",
+            TextCleaner.clean(listOf("I DON'T", "KNOW WHAT", "YOU MEAN."), EN),
+        )
+    }
+
+    @Test fun `a word split by a line-end hyphen is glued back`() {
+        assertEquals("Something is wrong", TextCleaner.clean(listOf("SOME-", "THING IS WRONG"), EN))
+    }
+
+    @Test fun `each sentence starts with a capital and the pronoun I stays capital`() {
+        assertEquals(
+            "Wait! I'm not done. Are you?",
+            TextCleaner.clean(listOf("WAIT! i'M NOT", "DONE. ARE YOU?"), EN),
+        )
+    }
+
+    @Test fun `mixed-case text keeps its capitals`() {
+        assertEquals("Hello there, Mr. Kim.", TextCleaner.clean(listOf("Hello there,", "Mr. Kim."), EN))
+    }
+
+    @Test fun `blank lines are dropped`() {
+        assertEquals("Ok", TextCleaner.clean(listOf("  ", "OK"), EN))
+    }
+
+    @Test fun `a trailing double dash is not treated as a split word`() {
+        assertEquals("But-- I thought", TextCleaner.clean(listOf("BUT--", "I THOUGHT"), EN))
+    }
+
+    @Test fun `japanese lines are joined without spaces`() {
+        assertEquals("そんなバカな！", TextCleaner.clean(listOf("そんな ", " バカな！"), JA))
+    }
+
+    @Test fun `no lines give an empty string`() {
+        assertEquals("", TextCleaner.clean(emptyList(), EN))
+        assertEquals("", TextCleaner.clean(listOf(" ", ""), JA))
+    }
+}
