@@ -16,7 +16,9 @@ class ImageLoader(private val context: Context) {
     suspend fun load(uri: Uri): Bitmap? = withContext(Dispatchers.IO) {
         try {
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            open(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) } ?: return@withContext null
+            // 크기만 읽을 때 decodeStream 은 언제나 null 을 돌려준다. 성공 여부는 outWidth/outHeight 로 판단한다.
+            val stream = open(uri) ?: return@withContext null
+            stream.use { BitmapFactory.decodeStream(it, null, bounds) }
             if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return@withContext null
 
             val options = BitmapFactory.Options().apply {
