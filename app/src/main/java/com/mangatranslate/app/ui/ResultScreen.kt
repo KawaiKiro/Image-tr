@@ -133,6 +133,15 @@ private fun PageView(page: PageState, onRetry: () -> Unit) {
                 ) {
                     val text = page.reason?.let { stringResource(it.message()) } ?: stringResource(R.string.result_waiting)
                     Text(text, color = Color.White, textAlign = TextAlign.Center)
+                    // 원인을 알려 줄 때 화면을 찍어 보내면 바로 알 수 있도록, 기술적인 설명을 작게 보여 준다.
+                    page.detail?.let {
+                        Text(
+                            it,
+                            color = Color.White.copy(alpha = 0.7f),
+                            style = MaterialTheme.typography.bodySmall,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
                     Button(onClick = onRetry) { Text(stringResource(R.string.action_retry_page)) }
                 }
             }

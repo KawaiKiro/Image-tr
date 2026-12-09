@@ -68,7 +68,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         when (val r = pipeline.run(Uri.parse(source), lang, outDir, index)) {
             is PageResult.Done -> PageResultLite.Done(r.output.toString())
             is PageResult.NoText -> PageResultLite.NoText(r.output.toString())
-            is PageResult.Failed -> PageResultLite.Failed(r.reason)
+            is PageResult.Failed -> PageResultLite.Failed(r.reason, r.detail)
         }
     }
 

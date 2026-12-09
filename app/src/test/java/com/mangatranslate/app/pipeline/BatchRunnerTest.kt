@@ -103,6 +103,22 @@ class BatchRunnerTest {
         assertFalse(r.state.value!!.running)
     }
 
+    @Test fun `a failed page keeps the technical detail and loses it once it succeeds`() = runTest {
+        var failing = true
+        val r = runner {
+            if (it.index == 1 && failing) PageResultLite.Failed(FailReason.SAVE, "IOException: disk full")
+            else PageResultLite.Done("out")
+        }
+        r.start("id", sources, SourceLang.EN)
+        assertEquals("IOException: disk full", r.state.value!!.pages[1].detail)
+
+        failing = false
+        r.retry(1)
+
+        assertNull(r.state.value!!.pages[1].detail)
+        assertEquals(Status.DONE, r.state.value!!.pages[1].status)
+    }
+
     @Test fun `resume continues with the page that stopped the batch and the ones after it`() = runTest {
         var quotaLeft = false
         val r = runner { if (it.index >= 1 && !quotaLeft) PageResultLite.Failed(FailReason.QUOTA) else PageResultLite.Done("out") }

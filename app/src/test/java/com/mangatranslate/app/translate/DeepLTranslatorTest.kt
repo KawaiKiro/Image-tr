@@ -142,6 +142,19 @@ class DeepLTranslatorTest {
         expect<TranslateException.BadResponse> { translator().translate(listOf("a"), SourceLang.EN, "") }
     }
 
+    @Test fun `a rejected request says what DeepL answered`() = runBlocking {
+        server.enqueue(MockResponse().setResponseCode(400).setBody("""{"message":"Value for 'model_type' not supported."}"""))
+        try {
+            translator().translate(listOf("a"), SourceLang.EN, "")
+            fail("expected BadResponse")
+        } catch (e: TranslateException) {
+            assertTrue(e is TranslateException.BadResponse)
+            assertTrue("message was ${e.message}", e.message!!.contains("HTTP 400"))
+            assertTrue("message was ${e.message}", e.message!!.contains("model_type"))
+        }
+        assertEquals(1, server.requestCount)
+    }
+
     @Test fun `no texts means no request`() = runBlocking {
         assertEquals(emptyList<String>(), translator().translate(emptyList(), SourceLang.EN, ""))
         assertEquals(0, server.requestCount)

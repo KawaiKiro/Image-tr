@@ -10,6 +10,9 @@ import java.util.Locale
 @StringRes
 fun FailReason.message(): Int = when (this) {
     FailReason.UNREADABLE -> R.string.fail_unreadable
+    FailReason.OCR -> R.string.fail_ocr
+    FailReason.RENDER -> R.string.fail_render
+    FailReason.SAVE -> R.string.fail_save
     FailReason.INVALID_KEY -> R.string.fail_invalid_key
     FailReason.QUOTA -> R.string.fail_quota
     FailReason.NETWORK -> R.string.fail_network

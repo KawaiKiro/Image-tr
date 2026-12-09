@@ -14,7 +14,7 @@ import kotlinx.serialization.Serializable
 sealed interface PageResultLite {
     data class Done(val output: String) : PageResultLite
     data class NoText(val output: String) : PageResultLite
-    data class Failed(val reason: FailReason) : PageResultLite
+    data class Failed(val reason: FailReason, val detail: String? = null) : PageResultLite
 }
 
 @Serializable
@@ -26,6 +26,8 @@ data class PageState(
     val status: Status = Status.WAITING,
     val output: String? = null,
     val reason: FailReason? = null,
+    /** 실패했을 때 원인을 짐작할 수 있는 짧은 기술적 설명. */
+    val detail: String? = null,
 )
 
 @Serializable
@@ -86,12 +88,14 @@ class BatchRunner(
         val worker = launch {
             for (i in indices) {
                 val s = _state.value ?: return@launch
-                setPage(i) { it.copy(status = Status.WORKING, reason = null) }
+                setPage(i) { it.copy(status = Status.WORKING, reason = null, detail = null) }
                 when (val result = runPage(s.pages[i].source, s.lang, s.id, i)) {
                     is PageResultLite.Done -> setPage(i) { it.copy(status = Status.DONE, output = result.output) }
                     is PageResultLite.NoText -> setPage(i) { it.copy(status = Status.NO_TEXT, output = result.output) }
                     is PageResultLite.Failed -> {
-                        setPage(i) { it.copy(status = Status.FAILED, output = null, reason = result.reason) }
+                        setPage(i) {
+                            it.copy(status = Status.FAILED, output = null, reason = result.reason, detail = result.detail)
+                        }
                         if (result.reason in STOPPING) {
                             _state.update { it?.copy(stoppedBy = result.reason) }
                             return@launch

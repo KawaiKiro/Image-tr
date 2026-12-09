@@ -39,4 +39,4 @@ data class Placement(val box: Box, val text: String, val lineHeight: Int = 0)
 
 /** 한 장이 실패한 이유. */
 @Serializable
-enum class FailReason { UNREADABLE, INVALID_KEY, QUOTA, NETWORK, BAD_RESPONSE }
+enum class FailReason { UNREADABLE, OCR, INVALID_KEY, QUOTA, NETWORK, BAD_RESPONSE, RENDER, SAVE }

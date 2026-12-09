@@ -84,7 +84,11 @@ class DeepLTranslator(
                         code == 403 -> throw TranslateException.InvalidKey()
                         code == 456 -> throw TranslateException.QuotaExceeded()
                         code == 429 || code >= 500 -> Unit
-                        else -> throw TranslateException.BadResponse("HTTP $code")
+                        else -> {
+                            // DeepL 이 왜 거절했는지(본문의 message)를 함께 남긴다.
+                            val said = runCatching { response.body?.string().orEmpty() }.getOrDefault("")
+                            throw TranslateException.BadResponse("HTTP $code ${said.take(MAX_ERROR_BODY)}".trim())
+                        }
                     }
                 }
             } catch (e: IOException) {
@@ -103,6 +107,7 @@ class DeepLTranslator(
         private const val MODEL_TYPE = "prefer_quality_optimized"
         private const val MAX_TEXTS_PER_REQUEST = 50
         private const val MAX_RETRIES = 3
+        private const val MAX_ERROR_BODY = 160
         private val JSON_TYPE = "application/json; charset=utf-8".toMediaType()
 
         /** 무료 키는 `:fx` 로 끝나며 전용 주소를 쓴다. */

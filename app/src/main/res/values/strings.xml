@@ -31,6 +31,9 @@
     <string name="action_resume">남은 %1$d장 이어서 번역</string>
 
     <string name="fail_unreadable">이미지를 읽을 수 없어요.</string>
+    <string name="fail_ocr">글자를 읽는 중 문제가 생겼어요.</string>
+    <string name="fail_render">번역문을 그리는 중 문제가 생겼어요.</string>
+    <string name="fail_save">번역본을 저장하지 못했어요.</string>
     <string name="fail_invalid_key">DeepL 키가 올바르지 않아요. 설정에서 확인해 주세요.</string>
     <string name="fail_quota">DeepL 무료 한도를 다 썼어요.</string>
     <string name="fail_network">DeepL에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.</string>

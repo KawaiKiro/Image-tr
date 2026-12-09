@@ -7,16 +7,17 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
+import com.mangatranslate.app.pipeline.PageSaver
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
 
 /** 번역본을 새 파일로 저장한다. 원본은 건드리지 않는다. */
-class ImageSaver(private val context: Context) {
+class ImageSaver(private val context: Context) : PageSaver {
 
     /** `Pictures/MangaTranslate/<outDir>/<name>.jpg` 로 저장하고 그 주소를 돌려준다. */
-    suspend fun save(bitmap: Bitmap, outDir: String, name: String): Uri = withContext(Dispatchers.IO) {
+    override suspend fun save(bitmap: Bitmap, outDir: String, name: String): Uri = withContext(Dispatchers.IO) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) saveToGallery(bitmap, outDir, name)
         else saveToAppFolder(bitmap, outDir, name)
     }
