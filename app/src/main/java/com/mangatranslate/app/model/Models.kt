@@ -1,9 +1,11 @@
 package com.mangatranslate.app.model
 
+import kotlinx.serialization.Serializable
 import kotlin.math.max
 import kotlin.math.min
 
 /** 원문 언어. [deepl] 은 DeepL 의 source_lang 값. */
+@Serializable
 enum class SourceLang(val deepl: String) { EN("EN"), JA("JA") }
 
 /** 이미지 픽셀 좌표의 사각형. right/bottom 은 포함하지 않는 끝. */
@@ -36,4 +38,5 @@ data class TextRegion(val box: Box, val lines: List<String>, val lineHeight: Int
 data class Placement(val box: Box, val text: String, val lineHeight: Int = 0)
 
 /** 한 장이 실패한 이유. */
+@Serializable
 enum class FailReason { UNREADABLE, INVALID_KEY, QUOTA, NETWORK, BAD_RESPONSE }
