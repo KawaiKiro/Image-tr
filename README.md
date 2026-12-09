@@ -43,9 +43,10 @@
 ./gradlew :app:testDebugUnitTest :app:assembleDebug
 ```
 
-`v` 로 시작하는 태그를 올리면 GitHub Actions 가 APK 를 빌드해 Release 에 붙입니다.
-그러려면 저장소 비밀값 `KEYSTORE_BASE64`(서명 키 파일을 base64 로 바꾼 글)와 `KEYSTORE_PASSWORD` 가 있어야 합니다.
-없으면 릴리스를 만들지 않습니다. 같은 키로 서명해야 새 버전을 기존 앱 위에 그대로 설치할 수 있기 때문입니다.
+릴리스의 APK 는 지금은 서명 키를 가진 쪽에서 직접 빌드해 올립니다.
+저장소 비밀값 `KEYSTORE_BASE64`(서명 키 파일을 base64 로 바꾼 글)와 `KEYSTORE_PASSWORD` 를 등록하면,
+`v` 로 시작하는 태그를 올릴 때 GitHub Actions 가 APK 를 빌드해 Release 에 붙입니다. 비밀값이 없으면 자동 릴리스는 건너뜁니다.
+같은 키로 서명해야 새 버전을 기존 앱 위에 그대로 설치할 수 있습니다.
 
 ## 글꼴
 

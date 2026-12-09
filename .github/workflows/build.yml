@@ -33,22 +33,31 @@ jobs:
       KEY_ALIAS: ${{ secrets.KEY_ALIAS || 'mangatranslate' }}
       KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || secrets.KEYSTORE_PASSWORD }}
     steps:
-      - name: Require the signing key
-        if: env.KEYSTORE_BASE64 == '' || env.KEYSTORE_PASSWORD == ''
+      # 서명 키가 없으면 아무것도 올리지 않고 넘어간다. 다른 키로 서명한 APK 는
+      # 이미 설치된 앱 위에 설치되지 않으므로, 그런 파일을 릴리스에 붙이지 않는다.
+      - name: Check for the signing key
         run: |
-          echo "::error::KEYSTORE_BASE64 / KEYSTORE_PASSWORD 비밀값이 없어 릴리스를 만들지 않습니다. 다른 키로 서명한 APK 는 이미 설치된 앱 위에 설치되지 않습니다."
-          exit 1
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
+            echo "HAS_KEY=true" >> "$GITHUB_ENV"
+          else
+            echo "::notice::서명 키 비밀값(KEYSTORE_BASE64, KEYSTORE_PASSWORD)이 없어 자동 릴리스를 건너뜁니다."
+          fi
       - uses: actions/checkout@v4
+        if: env.HAS_KEY == 'true'
       - uses: actions/setup-java@v4
+        if: env.HAS_KEY == 'true'
         with:
           distribution: temurin
           java-version: "17"
       - uses: gradle/actions/setup-gradle@v4
+        if: env.HAS_KEY == 'true'
       - name: Restore signing key
+        if: env.HAS_KEY == 'true'
         run: |
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
           echo "KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
       - name: Build release APK
+        if: env.HAS_KEY == 'true'
         env:
           VERSION_NAME: ${{ github.ref_name }}
           VERSION_CODE: ${{ github.run_number }}
@@ -57,5 +66,6 @@ jobs:
           ./gradlew :app:assembleRelease --console=plain
           cp app/build/outputs/apk/release/app-release.apk "MangaTranslate-${GITHUB_REF_NAME}.apk"
       - uses: softprops/action-gh-release@v2
+        if: env.HAS_KEY == 'true'
         with:
           files: MangaTranslate-*.apk
