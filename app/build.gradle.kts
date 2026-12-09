@@ -55,10 +55,14 @@ android {
 // Robolectric 은 기본적으로 테스트 실행 중에 안드로이드 런타임 jar 를 직접 내려받는데,
 // 그 요청이 실패하면(GitHub 빌드에서 실제로 실패했다) 렌더링 테스트가 전부 깨진다.
 // 대신 Gradle 이 다른 의존성과 같은 방식으로 받아 두고, Robolectric 은 그 폴더만 보게 한다.
-val robolectricRuntime: Configuration by configurations.creating { isTransitive = false }
+// 두 jar 는 같은 모듈의 서로 다른 버전이라, 한 구성에 같이 넣으면 Gradle 이 최신 버전 하나만 남긴다.
+// 그래서 버전마다 구성을 따로 둔다.
+val robolectricSdk34: Configuration by configurations.creating { isTransitive = false }
+val robolectricSdk35: Configuration by configurations.creating { isTransitive = false }
 val robolectricJars = layout.buildDirectory.dir("robolectric-jars")
-val copyRobolectricJars by tasks.registering(Copy::class) {
-    from(robolectricRuntime)
+// Sync 는 폴더를 받은 파일과 똑같이 맞춘다(예전 실행이 남긴 jar 가 문제를 가리지 못하게).
+val copyRobolectricJars by tasks.registering(Sync::class) {
+    from(robolectricSdk34, robolectricSdk35)
     into(robolectricJars)
 }
 tasks.withType<Test>().configureEach {
@@ -72,8 +76,8 @@ tasks.withType<Test>().configureEach {
 }
 
 dependencies {
-    robolectricRuntime(libs.robolectric.android.all.v34)
-    robolectricRuntime(libs.robolectric.android.all.v35)
+    robolectricSdk34(libs.robolectric.android.all.v34)
+    robolectricSdk35(libs.robolectric.android.all.v35)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
