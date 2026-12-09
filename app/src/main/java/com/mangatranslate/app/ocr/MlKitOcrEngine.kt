@@ -22,7 +22,7 @@ class MlKitOcrEngine : OcrEngine {
 
     override suspend fun read(bitmap: Bitmap, lang: SourceLang): List<OcrBlock> {
         val recognizer = if (lang == SourceLang.JA) japanese else latin
-        val tiles = Tiler.tiles(bitmap.height)
+        val tiles = Tiler.plan(bitmap.width, bitmap.height)
         val perTile = tiles.map { range ->
             val whole = tiles.size == 1
             val tile = if (whole) bitmap else Bitmap.createBitmap(bitmap, 0, range.first, bitmap.width, range.count())

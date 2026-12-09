@@ -71,6 +71,13 @@ class DeepLTranslatorTest {
         assertEquals("Hello\nBye", body["context"]!!.jsonPrimitive.content)
     }
 
+    @Test fun `asks for the quality model and lets DeepL fall back when it is unavailable`() = runBlocking {
+        server.enqueue(ok("안녕"))
+        translator().translate(listOf("Hello"), SourceLang.EN, "")
+        val body = Json.parseToJsonElement(takeRequest().body.readUtf8()).jsonObject
+        assertEquals("prefer_quality_optimized", body["model_type"]!!.jsonPrimitive.content)
+    }
+
     @Test fun `japanese source is sent as JA`() = runBlocking {
         server.enqueue(ok("안녕"))
         translator().translate(listOf("こんにちは"), SourceLang.JA, "")

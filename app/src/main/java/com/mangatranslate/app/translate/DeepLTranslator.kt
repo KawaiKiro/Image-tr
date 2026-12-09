@@ -46,6 +46,8 @@ class DeepLTranslator(
             put("text", JsonArray(texts.map { JsonPrimitive(it) }))
             put("source_lang", source.deepl)
             put("target_lang", TARGET_LANG)
+            // 품질 우선 모델을 요청한다. 그 언어 쌍에 없으면 DeepL 이 기본 모델로 번역한다.
+            put("model_type", MODEL_TYPE)
             if (context.isNotEmpty()) put("context", context)
         }
         val body = send(
@@ -98,6 +100,7 @@ class DeepLTranslator(
 
     companion object {
         private const val TARGET_LANG = "KO"
+        private const val MODEL_TYPE = "prefer_quality_optimized"
         private const val MAX_TEXTS_PER_REQUEST = 50
         private const val MAX_RETRIES = 3
         private val JSON_TYPE = "application/json; charset=utf-8".toMediaType()

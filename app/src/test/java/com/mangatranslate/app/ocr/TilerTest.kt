@@ -21,6 +21,25 @@ class TilerTest {
         assertTrue(tiles.size >= 5)
     }
 
+    @Test fun `an ordinary page is read whole, however large`() {
+        assertEquals(listOf(0..2399), Tiler.plan(1600, 2400))
+        assertEquals(listOf(0..5999), Tiler.plan(4000, 6000))
+        assertEquals(listOf(0..2999), Tiler.plan(1000, 3000))
+    }
+
+    @Test fun `a long strip is cut into page-shaped tiles sized from its width`() {
+        val tiles = Tiler.plan(800, 12_000)
+        assertEquals(0, tiles.first().first)
+        assertEquals(11_999, tiles.last().last)
+        assertTrue(tiles.all { it.last - it.first + 1 <= 1600 })
+        tiles.zipWithNext { a, b -> assertEquals(240, a.last - b.first + 1) }
+    }
+
+    @Test fun `an image without size has no tiles`() {
+        assertEquals(emptyList<IntRange>(), Tiler.plan(0, 0))
+        assertEquals(emptyList<IntRange>(), Tiler.plan(100, 0))
+    }
+
     @Test fun `an empty image has no tiles`() {
         assertEquals(emptyList<IntRange>(), Tiler.tiles(0))
     }

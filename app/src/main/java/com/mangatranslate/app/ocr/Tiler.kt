@@ -9,17 +9,30 @@ import kotlin.math.min
 object Tiler {
     const val MAX_TILE = 2000
     const val OVERLAP = 300
+    const val STRIP_RATIO = 3
     private const val SAME_BLOCK_OVERLAP = 0.5
 
-    fun tiles(imageHeight: Int): List<IntRange> {
+    /**
+     * 이미지를 어떻게 나눠 읽을지 정한다.
+     * 보통 비율의 페이지는 크기와 상관없이 통째로 읽는다. 나누면 경계에 걸친 말풍선이 잘리기 때문이다.
+     * 세로가 가로의 [STRIP_RATIO] 배를 넘는 긴 이미지만 페이지 모양의 조각으로 나눈다.
+     */
+    fun plan(width: Int, height: Int): List<IntRange> {
+        if (width <= 0 || height <= 0) return emptyList()
+        if (height <= width.toLong() * STRIP_RATIO) return listOf(0 until height)
+        return tiles(height, tile = width * 2, overlap = width * 3 / 10)
+    }
+
+    fun tiles(imageHeight: Int, tile: Int = MAX_TILE, overlap: Int = OVERLAP): List<IntRange> {
         if (imageHeight <= 0) return emptyList()
+        val step = (tile - overlap).coerceAtLeast(1)
         val out = mutableListOf<IntRange>()
         var start = 0
         while (true) {
-            val end = min(start + MAX_TILE, imageHeight) - 1
+            val end = min(start + tile, imageHeight) - 1
             out.add(start..end)
             if (end == imageHeight - 1) return out
-            start += MAX_TILE - OVERLAP
+            start += step
         }
     }
 
