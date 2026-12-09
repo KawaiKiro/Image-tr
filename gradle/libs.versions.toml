@@ -26,6 +26,10 @@ kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-t
 coil-compose = { module = "io.coil-kt:coil-compose", version = "2.7.0" }
 junit = { module = "junit:junit", version = "4.13.2" }
 robolectric = { module = "org.robolectric:robolectric", version = "4.14.1" }
+# Robolectric 4.14.1 이 쓰는 안드로이드 런타임. SDK 34 는 PageRendererTest 의 @Config(sdk = [34]) 용이고,
+# SDK 35 는 앱의 targetSdk(35) 때문에 Robolectric 이 함께 불러온다. 둘 중 하나라도 없으면 테스트가 시작되지 않는다.
+robolectric-android-all-v34 = { module = "org.robolectric:android-all-instrumented", version = "14-robolectric-10818077-i7" }
+robolectric-android-all-v35 = { module = "org.robolectric:android-all-instrumented", version = "15-robolectric-12650502-i7" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

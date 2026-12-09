@@ -52,7 +52,28 @@ android {
     }
 }
 
+// Robolectric 은 기본적으로 테스트 실행 중에 안드로이드 런타임 jar 를 직접 내려받는데,
+// 그 요청이 실패하면(GitHub 빌드에서 실제로 실패했다) 렌더링 테스트가 전부 깨진다.
+// 대신 Gradle 이 다른 의존성과 같은 방식으로 받아 두고, Robolectric 은 그 폴더만 보게 한다.
+val robolectricRuntime: Configuration by configurations.creating { isTransitive = false }
+val robolectricJars = layout.buildDirectory.dir("robolectric-jars")
+val copyRobolectricJars by tasks.registering(Copy::class) {
+    from(robolectricRuntime)
+    into(robolectricJars)
+}
+tasks.withType<Test>().configureEach {
+    dependsOn(copyRobolectricJars)
+    systemProperty("robolectric.offline", "true")
+    systemProperty("robolectric.dependency.dir", robolectricJars.get().asFile.absolutePath)
+    testLogging {
+        // 실패하면 원인 메시지까지 빌드 로그에 남긴다.
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+    }
+}
+
 dependencies {
+    robolectricRuntime(libs.robolectric.android.all.v34)
+    robolectricRuntime(libs.robolectric.android.all.v35)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
