@@ -1,4 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">만화 번역</string>
+
+    <string name="home_lang_label">원문 언어</string>
+    <string name="lang_en">영어</string>
+    <string name="lang_ja">일본어</string>
+    <string name="home_sort_by_name">파일 이름순으로 정렬</string>
+    <string name="home_pick">이미지 고르기</string>
+    <string name="home_recent">최근 번역</string>
+    <string name="home_recent_empty">아직 번역한 이미지가 없어요.</string>
+    <string name="home_no_key">DeepL 키를 먼저 넣어 주세요.</string>
+    <string name="home_busy">번역이 진행 중이에요. 끝난 뒤에 새로 시작할 수 있어요.</string>
+    <string name="session_summary">%1$s · %2$d장 중 %3$d장 완료</string>
+    <string name="session_running">번역 중</string>
+    <string name="action_delete">기록 삭제</string>
+    <string name="action_settings">설정</string>
+    <string name="action_back">뒤로</string>
+
+    <string name="progress_title">%1$d / %2$d 번역 중</string>
+    <string name="progress_hint">앱을 켜 둔 채로 기다려 주세요.</string>
+    <string name="action_cancel">취소</string>
+
+    <string name="result_title">%1$d / %2$d</string>
+    <string name="result_hint">길게 누르면 원본 · 두 손가락으로 확대</string>
+    <string name="result_original">원본</string>
+    <string name="result_no_text">글자 없음</string>
+    <string name="result_waiting">아직 번역하지 않은 장이에요.</string>
+    <string name="result_saved_to">저장 위치: 사진 &gt; MangaTranslate</string>
+    <string name="action_retry_page">이 장 다시 번역</string>
+    <string name="action_resume">남은 %1$d장 이어서 번역</string>
+
+    <string name="fail_unreadable">이미지를 읽을 수 없어요.</string>
+    <string name="fail_invalid_key">DeepL 키가 올바르지 않아요. 설정에서 확인해 주세요.</string>
+    <string name="fail_quota">DeepL 무료 한도를 다 썼어요.</string>
+    <string name="fail_network">DeepL에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.</string>
+    <string name="fail_bad_response">DeepL 응답을 이해하지 못했어요.</string>
+
+    <string name="settings_title">설정</string>
+    <string name="settings_key_label">DeepL API 키</string>
+    <string name="settings_key_help">DeepL 사이트에서 API 계정을 만들고, 계정 화면의 API 키를 복사해 붙여 넣으세요. 이미지는 밖으로 나가지 않고, 읽어낸 글자만 DeepL로 보내요.</string>
+    <string name="settings_key_show">키 보기</string>
+    <string name="settings_key_hide">키 가리기</string>
+    <string name="action_save">저장</string>
+    <string name="settings_saved">저장했어요.</string>
+    <string name="settings_usage">사용량: %1$s / %2$s자</string>
+    <string name="settings_usage_loading">사용량 확인 중…</string>
+    <string name="settings_usage_none">키를 저장하면 사용량이 보여요.</string>
+    <string name="action_refresh">새로고침</string>
+    <string name="settings_limits_title">알아 둘 점</string>
+    <string name="settings_limits">• 말풍선 밖 그림 위의 글자는 상자로 덮여요.\n• 그림으로 그려진 효과음은 번역하지 않아요.\n• 일본어 세로쓰기는 가끔 글자 순서가 틀릴 수 있어요.\n• 번역은 앱을 켜 둔 동안 진행돼요.</string>
 </resources>
