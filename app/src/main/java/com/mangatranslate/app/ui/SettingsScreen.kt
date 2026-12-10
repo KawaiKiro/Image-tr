@@ -34,6 +34,7 @@ import java.text.NumberFormat
 fun SettingsScreen(
     initialKey: String,
     usage: UsageState,
+    ocrNote: String?,
     notice: String?,
     onSave: (String) -> Unit,
     onRefresh: () -> Unit,
@@ -84,6 +85,14 @@ fun SettingsScreen(
             }
             Text(text, modifier = Modifier.weight(1f))
             TextButton(onClick = onRefresh) { Text(stringResource(R.string.action_refresh)) }
+        }
+
+        if (ocrNote != null) {
+            Text(
+                stringResource(R.string.settings_ocr_fallback, ocrNote),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+            )
         }
 
         Text(stringResource(R.string.settings_limits_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))

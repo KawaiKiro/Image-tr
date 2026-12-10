@@ -8,13 +8,15 @@ object TextCleaner {
     private val splitWord = Regex("""\p{L}-$""")
     private val sentenceStart = Regex("""(^|[.!?]\s+)(\p{Ll})""")
     private val pronounI = Regex("""\bi\b""")
+    /** 글자 인식기가 쉼표 뒤의 띄어쓰기를 놓친 자리("IS,WE"). 숫자 속 쉼표("1,000")는 건드리지 않는다. */
+    private val gluedComma = Regex(""",(?=\p{L})""")
 
     fun clean(lines: List<String>, lang: SourceLang): String {
         val kept = lines.map { it.trim() }.filter { it.isNotEmpty() }
         if (kept.isEmpty()) return ""
         return when (lang) {
             SourceLang.JA -> kept.joinToString("")
-            SourceLang.EN -> fixCase(joinEnglish(kept))
+            SourceLang.EN -> fixCase(gluedComma.replace(joinEnglish(kept), ", "))
         }
     }
 

@@ -78,6 +78,18 @@ class RegionGrouperTest {
         assertEquals(listOf("みぎ", "ひだり", "した"), regions.map { it.lines.single() })
     }
 
+    @Test fun `site names and addresses are credits, not dialogue`() {
+        for (credit in listOf("ichigo.moe gemini-flash", "www.example.com", "https://x.y/z", "READ AT MANGA-SITE.NET", "@some_artist")) {
+            assertEquals("for $credit", emptyList<Any>(), RegionGrouper.group(listOf(block(0, 0, 300, 30, credit)), EN))
+        }
+    }
+
+    @Test fun `ordinary sentences with dots are still dialogue`() {
+        for (line in listOf("WAIT.WHAT?", "MR.KIM IS HERE.", "NO.535", "I...I CAN'T.", "E-MAIL ME AT ONCE")) {
+            assertEquals("for $line", 1, RegionGrouper.group(listOf(block(0, 0, 300, 30, line)), EN).size)
+        }
+    }
+
     @Test fun `no blocks give no regions`() {
         assertEquals(emptyList<Any>(), RegionGrouper.group(emptyList(), EN))
     }

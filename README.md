@@ -4,14 +4,14 @@
 
 - 원문: 영어 / 일본어 (직접 선택)
 - 번역 결과: 한국어
-- 글자 읽기는 폰 안에서 처리합니다. 이미지는 밖으로 나가지 않고, 읽어낸 글자만 DeepL로 보냅니다.
+- 글자 읽기는 폰 안에서 처리합니다(영어는 PP-OCR, 일본어는 ML Kit). 이미지는 밖으로 나가지 않고, 읽어낸 글자만 DeepL로 보냅니다.
 - 원본 이미지는 그대로 두고, 번역본은 `사진 > MangaTranslate > 날짜_시간` 폴더에 `001_ko.jpg` 순서로 저장합니다.
 
 ## 설치
 
 1. 이 저장소의 **Releases** 에서 가장 최근 `MangaTranslate-vX.Y.Z.apk` 를 받습니다.
 2. 받은 파일을 열어 설치합니다. 처음에는 "출처를 알 수 없는 앱" 설치 허용을 물어봅니다.
-3. 안드로이드 8.0 이상에서 동작합니다.
+3. 안드로이드 8.0 이상, 64비트 ARM 폰에서 동작합니다.
 
 ## DeepL 키 넣기
 
@@ -48,6 +48,16 @@
 `v` 로 시작하는 태그를 올릴 때 GitHub Actions 가 APK 를 빌드해 Release 에 붙입니다. 비밀값이 없으면 자동 릴리스는 건너뜁니다.
 같은 키로 서명해야 새 버전을 기존 앱 위에 그대로 설치할 수 있습니다.
 
-## 글꼴
+## 글꼴과 모델
 
-번역문에는 나눔고딕(SIL Open Font License 1.1)을 씁니다. 라이선스 전문은 `app/src/main/assets/licenses/` 에 있습니다.
+번역문에는 나눔고딕(SIL Open Font License 1.1)을 씁니다.
+영어 글자 인식에는 PaddleOCR 의 PP-OCR 모델(Apache License 2.0)과 ONNX Runtime(MIT License)을 씁니다.
+라이선스 안내는 `app/src/main/assets/licenses/` 에 있습니다.
+
+## 실제 페이지로 확인하기
+
+```
+OCR_EVAL_IMAGE=/path/page.jpg ./gradlew :app:testDebugUnitTest --tests '*LocalPageEval' --rerun
+```
+
+읽힌 글은 `app/build/eval/report.txt`, 번역문 자리에 임시 글을 넣은 결과는 `app/build/eval/out.png` 에 생깁니다.

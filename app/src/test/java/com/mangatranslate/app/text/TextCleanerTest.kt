@@ -36,6 +36,14 @@ class TextCleanerTest {
         assertEquals("But-- I thought", TextCleaner.clean(listOf("BUT--", "I THOUGHT"), EN))
     }
 
+    @Test fun `a comma glued to the next word gets its space back`() {
+        assertEquals("Point is, we can't afford it.", TextCleaner.clean(listOf("POINT", "IS,WE", "CAN'T", "AFFORD IT."), EN))
+    }
+
+    @Test fun `a comma inside a number is left alone`() {
+        assertEquals("It costs 1,000 yen, okay?", TextCleaner.clean(listOf("IT COSTS 1,000 YEN,OKAY?"), EN))
+    }
+
     @Test fun `japanese lines are joined without spaces`() {
         assertEquals("そんなバカな！", TextCleaner.clean(listOf("そんな ", " バカな！"), JA))
     }

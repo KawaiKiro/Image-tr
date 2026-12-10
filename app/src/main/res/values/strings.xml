@@ -49,6 +49,7 @@
     <string name="settings_usage">사용량: %1$s / %2$s자</string>
     <string name="settings_usage_loading">사용량 확인 중…</string>
     <string name="settings_usage_none">키를 저장하면 사용량이 보여요.</string>
+    <string name="settings_ocr_fallback">영어 글자 인식기를 불러오지 못해 기본 인식기로 읽고 있어요. 이 화면을 찍어 보내 주세요.\n%1$s</string>
     <string name="action_refresh">새로고침</string>
     <string name="settings_limits_title">알아 둘 점</string>
     <string name="settings_limits">• 말풍선 밖 그림 위의 글자는 상자로 덮여요.\n• 그림으로 그려진 효과음은 번역하지 않아요.\n• 일본어 세로쓰기는 가끔 글자 순서가 틀릴 수 있어요.\n• 번역은 앱을 켜 둔 동안 진행돼요.</string>

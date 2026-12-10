@@ -52,6 +52,7 @@ private fun App(vm: MainViewModel) {
     val lang by vm.lang.collectAsStateWithLifecycle()
     val sortByName by vm.sortByName.collectAsStateWithLifecycle()
     val usage by vm.usage.collectAsStateWithLifecycle()
+    val ocrNote by vm.ocrNote.collectAsStateWithLifecycle()
     val noticeRes by vm.notice.collectAsStateWithLifecycle()
     val notice = noticeRes?.let { stringResource(it) }
 
@@ -66,6 +67,7 @@ private fun App(vm: MainViewModel) {
             screen == Screen.SETTINGS -> SettingsScreen(
                 initialKey = remember { vm.savedKey() },
                 usage = usage,
+                ocrNote = ocrNote,
                 notice = notice,
                 onSave = { vm.clearNotice(); vm.saveKey(it) },
                 onRefresh = vm::refreshUsage,

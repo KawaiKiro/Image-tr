@@ -40,7 +40,14 @@ object RegionGrouper {
         return TextRegion(box, ordered.flatMap { it.lines }, group.sumOf { it.lineHeight } / group.size)
     }
 
+    /** 사이트 이름·주소·계정처럼 번역할 대사가 아닌 표기. */
+    private val credit = Regex(
+        """(https?://|www\.|(^|\s)@\w{3,}|[\w-]+\.(com|net|org|moe|io|co|jp|kr|me|xyz|info|tv|gg|cc|to|site|app|dev|blog|art|club|online)\b)""",
+        RegexOption.IGNORE_CASE,
+    )
+
     private fun isText(r: TextRegion, lang: SourceLang): Boolean {
+        if (r.lines.any { credit.containsMatchIn(it) }) return false
         val count = r.lines.sumOf { line -> line.count { it.isLetterOrDigit() } }
         return if (lang == SourceLang.EN) count >= 2 else count >= 1
     }

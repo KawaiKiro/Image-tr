@@ -14,10 +14,10 @@ android {
         minSdk = 26
         targetSdk = 35
         // 릴리스 워크플로가 태그와 실행 번호로 채운다. 로컬 빌드는 기본값을 쓴다.
-        versionCode = (System.getenv("VERSION_CODE") ?: "2").toInt()
-        versionName = System.getenv("VERSION_NAME") ?: "0.1.1"
-        // 실제 폰(ARM)용 글자 인식 라이브러리만 넣어 APK 크기를 줄인다.
-        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+        versionCode = (System.getenv("VERSION_CODE") ?: "3").toInt()
+        versionName = System.getenv("VERSION_NAME") ?: "0.2.0"
+        // 64비트 ARM 폰용 라이브러리만 넣어 APK 크기를 줄인다(ONNX Runtime 이 ABI 하나에 20~30MB 다).
+        ndk { abiFilters += listOf("arm64-v8a") }
     }
 
     // 서명 키 정보가 환경변수로 주어지면 그 키로, 없으면 디버그 키로 서명한다.
@@ -46,6 +46,8 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true }
+    // 네이티브 라이브러리를 APK 안에서 압축해 내려받는 크기를 줄인다(설치할 때 풀린다).
+    packaging { jniLibs { useLegacyPackaging = true } }
     testOptions {
         unitTests.isReturnDefaultValues = true
         unitTests.isIncludeAndroidResources = true
@@ -89,6 +91,7 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.mlkit.text.latin)
     implementation(libs.mlkit.text.japanese)
+    implementation(libs.onnxruntime.android)
     implementation(libs.okhttp)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.coroutines.android)
@@ -99,4 +102,5 @@ dependencies {
     testImplementation(libs.okhttp.mockwebserver)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.robolectric)
+    testImplementation(libs.onnxruntime.desktop)
 }

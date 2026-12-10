@@ -16,6 +16,8 @@ import com.mangatranslate.app.image.ImageSaver
 import com.mangatranslate.app.model.FailReason
 import com.mangatranslate.app.model.SourceLang
 import com.mangatranslate.app.ocr.MlKitOcrEngine
+import com.mangatranslate.app.ocr.RoutingOcrEngine
+import com.mangatranslate.app.ocr.paddle.PaddleOcrEngine
 import com.mangatranslate.app.pipeline.BatchRunner
 import com.mangatranslate.app.pipeline.BatchState
 import com.mangatranslate.app.pipeline.PagePipeline
@@ -57,7 +59,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         .build()
     private val loader = ImageLoader(app)
     private val saver = ImageSaver(app)
-    private val ocr = MlKitOcrEngine()
+    private val mlKit = MlKitOcrEngine()
+    // 영어는 PP-OCR 로 읽는다. 그 인식기를 불러오지 못하는 기기에서는 ML Kit 으로 대신 읽는다. 일본어는 ML Kit.
+    private val ocr = RoutingOcrEngine(english = PaddleOcrEngine.fromAssets(app), japanese = mlKit, englishFallback = mlKit)
     private val renderer = PageRenderer(
         ResourcesCompat.getFont(app, R.font.comic_ko) ?: android.graphics.Typeface.DEFAULT_BOLD,
     )
@@ -92,6 +96,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val _usage = MutableStateFlow<UsageState>(UsageState.None)
     val usage: StateFlow<UsageState> = _usage
 
+    /** 영어 인식기를 못 불러와 대체 인식기를 쓰는 중이면 그 원인. */
+    private val _ocrNote = MutableStateFlow<String?>(null)
+    val ocrNote: StateFlow<String?> = _ocrNote
+
     /** 홈 화면에 한 번 띄울 안내. */
     private val _notice = MutableStateFlow<Int?>(null)
     val notice: StateFlow<Int?> = _notice
@@ -104,6 +112,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         // 진행 상태가 바뀔 때마다 기록해 두어, 앱이 꺼져도 끝난 장을 잃지 않는다.
         viewModelScope.launch {
             runner.state.collect { state ->
+                _ocrNote.value = ocr.englishFailure
                 if (state != null) {
                     withContext(Dispatchers.IO) { sessionStore.save(state) }
                     _sessions.value = listOf(state) + _sessions.value.filter { it.id != state.id }
