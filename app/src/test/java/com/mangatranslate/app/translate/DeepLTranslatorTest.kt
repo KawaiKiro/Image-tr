@@ -85,6 +85,14 @@ class DeepLTranslatorTest {
         assertEquals("JA", body["source_lang"]!!.jsonPrimitive.content)
     }
 
+    @Test fun `chinese source is sent as ZH`() = runBlocking {
+        server.enqueue(ok("안녕"))
+        translator().translate(listOf("你好"), SourceLang.ZH, "")
+        val body = Json.parseToJsonElement(takeRequest().body.readUtf8()).jsonObject
+        assertEquals("ZH", body["source_lang"]!!.jsonPrimitive.content)
+        assertEquals("KO", body["target_lang"]!!.jsonPrimitive.content)
+    }
+
     @Test fun `more than fifty texts are sent in chunks and come back in order`() = runBlocking {
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {

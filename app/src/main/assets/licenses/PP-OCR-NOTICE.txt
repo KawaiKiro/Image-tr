@@ -2,8 +2,9 @@ Text detection and recognition models
 
 assets/ocr/det.onnx      PP-OCRv3 text detection model
 assets/ocr/rec_en.onnx   PP-OCRv4 English text recognition model
+assets/ocr/rec_ch.onnx   PP-OCRv5 mobile text recognition model (Simplified and Traditional Chinese)
 
-Both come from PaddleOCR (https://github.com/PaddlePaddle/PaddleOCR),
+All come from PaddleOCR (https://github.com/PaddlePaddle/PaddleOCR),
 Copyright (c) PaddlePaddle Authors, licensed under the Apache License, Version 2.0.
 The ONNX conversions are distributed by RapidOCR (https://github.com/RapidAI/RapidOCR),
 also under the Apache License, Version 2.0.

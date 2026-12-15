@@ -2,9 +2,9 @@
 
 폰에 저장해 둔 만화 이미지를 여러 장 골라, 말풍선 속 원문을 지우고 한국어를 넣은 번역본을 만들어 주는 안드로이드 앱입니다.
 
-- 원문: 영어 / 일본어 (직접 선택)
+- 원문: 영어 / 일본어 / 중국어 (직접 선택). 중국어는 간체·번체, 가로쓰기·세로쓰기를 모두 읽습니다.
 - 번역 결과: 한국어
-- 글자 읽기는 폰 안에서 처리합니다(영어는 PP-OCR, 일본어는 ML Kit). 이미지는 밖으로 나가지 않고, 읽어낸 글자만 DeepL로 보냅니다.
+- 글자 읽기는 폰 안에서 처리합니다(영어와 중국어는 PP-OCR, 일본어는 ML Kit). 이미지는 밖으로 나가지 않고, 읽어낸 글자만 DeepL로 보냅니다.
 - 원본 이미지는 그대로 두고, 번역본은 `사진 > MangaTranslate > 날짜_시간` 폴더에 `001_ko.jpg` 순서로 저장합니다.
 
 ## 설치
@@ -23,7 +23,7 @@
 
 ## 쓰는 법
 
-1. 원문 언어(영어/일본어)를 고릅니다.
+1. 원문 언어(영어/일본어/중국어)를 고릅니다.
 2. **이미지 고르기**로 번역할 이미지를 여러 장 고릅니다.
 3. 끝나면 결과 화면에서 좌우로 넘겨 봅니다. 길게 누르면 원본이 보이고, 두 손가락으로 확대할 수 있습니다.
 4. 실패한 장은 **이 장 다시 번역**, 중간에 멈췄다면 **이어서 번역**을 누릅니다.
@@ -51,13 +51,13 @@
 ## 글꼴과 모델
 
 번역문에는 나눔고딕(SIL Open Font License 1.1)을 씁니다.
-영어 글자 인식에는 PaddleOCR 의 PP-OCR 모델(Apache License 2.0)과 ONNX Runtime(MIT License)을 씁니다.
+영어와 중국어 글자 인식에는 PaddleOCR 의 PP-OCR 모델(Apache License 2.0)과 ONNX Runtime(MIT License)을 씁니다.
 라이선스 안내는 `app/src/main/assets/licenses/` 에 있습니다.
 
 ## 실제 페이지로 확인하기
 
 ```
-OCR_EVAL_IMAGE=/path/page.jpg ./gradlew :app:testDebugUnitTest --tests '*LocalPageEval' --rerun
+OCR_EVAL_IMAGE=/path/page.jpg OCR_EVAL_LANG=EN ./gradlew :app:testDebugUnitTest --tests '*LocalPageEval' --rerun
 ```
 
-읽힌 글은 `app/build/eval/report.txt`, 번역문 자리에 임시 글을 넣은 결과는 `app/build/eval/out.png` 에 생깁니다.
+`OCR_EVAL_LANG` 은 `EN` 또는 `ZH` 입니다. 읽힌 글은 `app/build/eval/report.txt`, 번역문 자리에 임시 글을 넣은 결과는 `app/build/eval/out.png` 에 생깁니다.

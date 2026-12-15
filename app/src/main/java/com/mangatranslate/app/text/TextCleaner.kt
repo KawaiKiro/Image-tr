@@ -15,7 +15,7 @@ object TextCleaner {
         val kept = lines.map { it.trim() }.filter { it.isNotEmpty() }
         if (kept.isEmpty()) return ""
         return when (lang) {
-            SourceLang.JA -> kept.joinToString("")
+            SourceLang.JA, SourceLang.ZH -> kept.joinToString("")
             SourceLang.EN -> fixCase(gluedComma.replace(joinEnglish(kept), ", "))
         }
     }

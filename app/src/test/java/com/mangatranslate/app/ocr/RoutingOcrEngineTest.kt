@@ -34,7 +34,7 @@ class RoutingOcrEngineTest {
 
     @Test fun `english pages go to the english engine`() {
         val en = Fake("en"); val ja = Fake("ja"); val fb = Fake("fallback")
-        val engine = RoutingOcrEngine(en, ja, fb)
+        val engine = RoutingOcrEngine(en, ja, Fake("zh"), fb)
         assertEquals("en", read(engine, SourceLang.EN))
         assertEquals(0, ja.calls + fb.calls)
         assertNull(engine.englishFailure)
@@ -42,26 +42,26 @@ class RoutingOcrEngineTest {
 
     @Test fun `japanese pages go to the japanese engine`() {
         val en = Fake("en"); val ja = Fake("ja"); val fb = Fake("fallback")
-        assertEquals("ja", read(RoutingOcrEngine(en, ja, fb), SourceLang.JA))
+        assertEquals("ja", read(RoutingOcrEngine(en, ja, Fake("zh"), fb), SourceLang.JA))
         assertEquals(0, en.calls + fb.calls)
     }
 
     @Test fun `when the english engine breaks the fallback reads the page and the cause is kept`() {
         val fb = Fake("fallback")
-        val engine = RoutingOcrEngine(Fake("en", IllegalStateException("model missing")), Fake("ja"), fb)
+        val engine = RoutingOcrEngine(Fake("en", IllegalStateException("model missing")), Fake("ja"), Fake("zh"), fb)
         assertEquals("fallback", read(engine, SourceLang.EN))
         assertTrue("was ${engine.englishFailure}", engine.englishFailure!!.contains("model missing"))
     }
 
     @Test fun `a missing native library also falls back`() {
-        val engine = RoutingOcrEngine(Fake("en", UnsatisfiedLinkError("libonnxruntime.so")), Fake("ja"), Fake("fallback"))
+        val engine = RoutingOcrEngine(Fake("en", UnsatisfiedLinkError("libonnxruntime.so")), Fake("ja"), Fake("zh"), Fake("fallback"))
         assertEquals("fallback", read(engine, SourceLang.EN))
         assertTrue(engine.englishFailure!!.contains("libonnxruntime"))
     }
 
     @Test fun `after one failure the broken engine is not tried again`() {
         val en = Fake("en", IllegalStateException("x"))
-        val engine = RoutingOcrEngine(en, Fake("ja"), Fake("fallback"))
+        val engine = RoutingOcrEngine(en, Fake("ja"), Fake("zh"), Fake("fallback"))
         read(engine, SourceLang.EN)
         read(engine, SourceLang.EN)
         assertEquals(1, en.calls)
@@ -69,7 +69,7 @@ class RoutingOcrEngineTest {
 
     @Test fun `cancelling is passed on and not treated as a broken engine`() {
         val fb = Fake("fallback")
-        val engine = RoutingOcrEngine(Fake("en", CancellationException("stop")), Fake("ja"), fb)
+        val engine = RoutingOcrEngine(Fake("en", CancellationException("stop")), Fake("ja"), Fake("zh"), fb)
         try {
             read(engine, SourceLang.EN)
             fail("expected cancellation")
@@ -77,5 +77,26 @@ class RoutingOcrEngineTest {
             assertEquals(0, fb.calls)
             assertNull(engine.englishFailure)
         }
+    }
+
+    @Test fun `chinese pages go to the chinese engine`() {
+        val en = Fake("en"); val ja = Fake("ja"); val zh = Fake("zh"); val fb = Fake("fallback")
+        assertEquals("zh", read(RoutingOcrEngine(en, ja, zh, fb), SourceLang.ZH))
+        assertEquals(0, en.calls + ja.calls + fb.calls)
+    }
+
+    @Test fun `a chinese failure is reported, not papered over by the english fallback`() {
+        val fb = Fake("fallback")
+        val engine = RoutingOcrEngine(Fake("en"), Fake("ja"), Fake("zh", IllegalStateException("rec_ch missing")), fb)
+        try {
+            read(engine, SourceLang.ZH)
+            fail("expected the failure to reach the caller")
+        } catch (e: IllegalStateException) {
+            assertTrue(e.message!!.contains("rec_ch missing"))
+        }
+        assertEquals(0, fb.calls)
+        // 영어 인식에는 영향을 주지 않는다.
+        assertEquals("en", read(engine, SourceLang.EN))
+        assertNull(engine.englishFailure)
     }
 }

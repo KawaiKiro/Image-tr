@@ -26,9 +26,7 @@ import java.io.File
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34])
 class PaddleOcrEngineTest {
-    private val engine = PaddleOcrEngine {
-        PaddleModels(File("src/main/assets/ocr/det.onnx").readBytes(), File("src/main/assets/ocr/rec_en.onnx").readBytes())
-    }
+    private val engine = PaddleOcrEngine { name -> File("src/main/assets/ocr/$name").readBytes() }
     private val font: Typeface = Typeface.createFromFile(File("src/main/res/font/comic_ko.ttf"))
 
     private val darkBubble = Box(60, 60, 380, 420)
@@ -115,5 +113,65 @@ class PaddleOcrEngineTest {
     @Test fun `reading the same page twice gives the same result`() {
         val bitmap = page()
         assertEquals(regions(bitmap), regions(bitmap))
+    }
+
+    // ---- 중국어 ----
+
+    private fun fixture(name: String): Bitmap =
+        android.graphics.BitmapFactory.decodeFile("src/test/resources/fixtures/$name")!!.copy(Bitmap.Config.ARGB_8888, false)
+
+    private fun chinese(name: String): List<String> {
+        val blocks = runBlocking { engine.read(fixture(name), SourceLang.ZH) }
+        return RegionGrouper.group(blocks, SourceLang.ZH).map { TextCleaner.clean(it.lines, SourceLang.ZH) }
+    }
+
+    /** 0(전혀 다름)~1(같음). 글자 한두 개의 오독은 허용하되 순서가 뒤섞이면 크게 떨어진다. */
+    private fun similarity(a: String, b: String): Double {
+        val d = Array(a.length + 1) { IntArray(b.length + 1) }
+        for (i in 0..a.length) d[i][0] = i
+        for (j in 0..b.length) d[0][j] = j
+        for (i in 1..a.length) for (j in 1..b.length) {
+            d[i][j] = minOf(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + if (a[i - 1] == b[j - 1]) 0 else 1)
+        }
+        return 1.0 - d[a.length][b.length].toDouble() / maxOf(a.length, b.length, 1)
+    }
+
+    private fun assertReads(expected: String, found: List<String>) {
+        val best = found.maxByOrNull { similarity(expected, it) }.orEmpty()
+        assertTrue("expected <$expected> among $found", similarity(expected, best) >= 0.9)
+    }
+
+    @Test fun `simplified chinese bubbles are read line by line`() {
+        val found = chinese("zh_h_simp.png")
+        assertEquals("three bubbles: $found", 3, found.size)
+        assertReads("别告诉我你因为同样是人类就对她心软了？", found)
+        assertReads("我们打算把她交给魔王审问，不能在这里弄坏她。", found)
+        assertReads("不行。", found)
+    }
+
+    @Test fun `traditional chinese is read with traditional characters`() {
+        val found = chinese("zh_h_trad.png")
+        assertEquals("two bubbles: $found", 2, found.size)
+        assertReads("別告訴我你因為同樣是人類就對她心軟了？", found)
+        assertReads("我們打算把她交給魔王審問，不能在這裡弄壞她。", found)
+    }
+
+    @Test fun `vertical chinese columns are read top to bottom and right to left`() {
+        val found = chinese("zh_v_trad.png")
+        assertEquals("two bubbles: $found", 2, found.size)
+        assertReads("別告訴我你因為同樣是人類就對她心軟了？", found)
+        assertReads("我們打算把她交給魔王審問，不能在這裡弄壞她。", found)
+    }
+
+    @Test fun `a vertical column reports the column width as its line size`() {
+        val blocks = runBlocking { engine.read(fixture("zh_v_trad.png"), SourceLang.ZH) }
+        assertTrue(blocks.isNotEmpty())
+        // 글자 크기 32px 의 세로 글줄: 상자 폭은 40px 안팎이고 줄 굵기는 그 3/4 정도여야 한다.
+        blocks.forEach { assertTrue("lineHeight ${it.lineHeight} for ${it.box}", it.lineHeight in 22..40) }
+    }
+
+    @Test fun `english pages still use the english model`() {
+        val found = regions(page()).map { it.sentence() }
+        assertTrue("was $found", found.contains("No."))
     }
 }

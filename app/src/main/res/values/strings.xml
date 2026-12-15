@@ -5,6 +5,7 @@
     <string name="home_lang_label">원문 언어</string>
     <string name="lang_en">영어</string>
     <string name="lang_ja">일본어</string>
+    <string name="lang_zh">중국어</string>
     <string name="home_sort_by_name">파일 이름순으로 정렬</string>
     <string name="home_pick">이미지 고르기</string>
     <string name="home_recent">최근 번역</string>
@@ -52,5 +53,5 @@
     <string name="settings_ocr_fallback">영어 글자 인식기를 불러오지 못해 기본 인식기로 읽고 있어요. 이 화면을 찍어 보내 주세요.\n%1$s</string>
     <string name="action_refresh">새로고침</string>
     <string name="settings_limits_title">알아 둘 점</string>
-    <string name="settings_limits">• 말풍선 밖 그림 위의 글자는 상자로 덮여요.\n• 그림으로 그려진 효과음은 번역하지 않아요.\n• 일본어 세로쓰기는 가끔 글자 순서가 틀릴 수 있어요.\n• 번역은 앱을 켜 둔 동안 진행돼요.</string>
+    <string name="settings_limits">• 말풍선 밖 그림 위의 글자는 상자로 덮여요.\n• 그림으로 그려진 효과음은 번역하지 않아요.\n• 일본어 세로쓰기는 가끔 글자 순서가 틀릴 수 있어요.\n• 중국어는 간체·번체, 가로·세로쓰기를 읽어요. 기울어진 글은 잘 못 읽어요.\n• 번역은 앱을 켜 둔 동안 진행돼요.</string>
 </resources>

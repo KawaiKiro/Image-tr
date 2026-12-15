@@ -60,8 +60,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val loader = ImageLoader(app)
     private val saver = ImageSaver(app)
     private val mlKit = MlKitOcrEngine()
-    // 영어는 PP-OCR 로 읽는다. 그 인식기를 불러오지 못하는 기기에서는 ML Kit 으로 대신 읽는다. 일본어는 ML Kit.
-    private val ocr = RoutingOcrEngine(english = PaddleOcrEngine.fromAssets(app), japanese = mlKit, englishFallback = mlKit)
+    // 영어와 중국어는 PP-OCR 로 읽는다. 영어는 그 인식기를 불러오지 못하면 ML Kit 으로 대신 읽는다. 일본어는 ML Kit.
+    private val paddle = PaddleOcrEngine.fromAssets(app)
+    private val ocr = RoutingOcrEngine(english = paddle, japanese = mlKit, chinese = paddle, englishFallback = mlKit)
     private val renderer = PageRenderer(
         ResourcesCompat.getFont(app, R.font.comic_ko) ?: android.graphics.Typeface.DEFAULT_BOLD,
     )

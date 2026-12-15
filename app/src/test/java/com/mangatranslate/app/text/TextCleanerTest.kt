@@ -2,6 +2,7 @@ package com.mangatranslate.app.text
 
 import com.mangatranslate.app.model.SourceLang.EN
 import com.mangatranslate.app.model.SourceLang.JA
+import com.mangatranslate.app.model.SourceLang.ZH
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -46,6 +47,11 @@ class TextCleanerTest {
 
     @Test fun `japanese lines are joined without spaces`() {
         assertEquals("そんなバカな！", TextCleaner.clean(listOf("そんな ", " バカな！"), JA))
+    }
+
+    @Test fun `chinese lines are joined without spaces`() {
+        assertEquals("别告诉我你因为同样是人类", TextCleaner.clean(listOf("别告诉我 ", " 你因为同样是人类"), ZH))
+        assertEquals("", TextCleaner.clean(listOf(" "), ZH))
     }
 
     @Test fun `no lines give an empty string`() {

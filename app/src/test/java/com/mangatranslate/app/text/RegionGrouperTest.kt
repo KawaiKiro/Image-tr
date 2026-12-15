@@ -4,6 +4,7 @@ import com.mangatranslate.app.model.Box
 import com.mangatranslate.app.model.OcrBlock
 import com.mangatranslate.app.model.SourceLang.EN
 import com.mangatranslate.app.model.SourceLang.JA
+import com.mangatranslate.app.model.SourceLang.ZH
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -88,6 +89,36 @@ class RegionGrouperTest {
         for (line in listOf("WAIT.WHAT?", "MR.KIM IS HERE.", "NO.535", "I...I CAN'T.", "E-MAIL ME AT ONCE")) {
             assertEquals("for $line", 1, RegionGrouper.group(listOf(block(0, 0, 300, 30, line)), EN).size)
         }
+    }
+
+    @Test fun `chinese vertical columns are read right to left whatever their length`() {
+        // 세로 글줄 세 개(폭 40). 마지막(왼쪽) 줄은 두 글자뿐이라 위쪽에 짧게 걸려 있다.
+        val regions = RegionGrouper.group(
+            listOf(
+                block(100, 50, 140, 130, "了。", lh = 30),
+                block(190, 50, 230, 400, "我們打算把她", lh = 30),
+                block(145, 50, 185, 380, "交給魔王審問", lh = 30),
+            ),
+            ZH,
+        )
+        assertEquals(1, regions.size)
+        assertEquals(listOf("我們打算把她", "交給魔王審問", "了。"), regions[0].lines)
+    }
+
+    @Test fun `chinese horizontal lines are read top to bottom`() {
+        val regions = RegionGrouper.group(
+            listOf(
+                block(100, 140, 360, 180, "就对她心软了？", lh = 30),
+                block(100, 60, 260, 100, "别告诉我", lh = 30),
+                block(100, 100, 380, 140, "你因为同样是人类", lh = 30),
+            ),
+            ZH,
+        )
+        assertEquals(listOf("别告诉我", "你因为同样是人类", "就对她心软了？"), regions.single().lines)
+    }
+
+    @Test fun `a single chinese character is dialogue`() {
+        assertEquals(1, RegionGrouper.group(listOf(block(0, 0, 40, 40, "啊")), ZH).size)
     }
 
     @Test fun `no blocks give no regions`() {

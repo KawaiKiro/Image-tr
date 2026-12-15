@@ -14,8 +14,8 @@ android {
         minSdk = 26
         targetSdk = 35
         // 릴리스 워크플로가 태그와 실행 번호로 채운다. 로컬 빌드는 기본값을 쓴다.
-        versionCode = (System.getenv("VERSION_CODE") ?: "3").toInt()
-        versionName = System.getenv("VERSION_NAME") ?: "0.2.0"
+        versionCode = (System.getenv("VERSION_CODE") ?: "4").toInt()
+        versionName = System.getenv("VERSION_NAME") ?: "0.3.0"
         // 64비트 ARM 폰용 라이브러리만 넣어 APK 크기를 줄인다(ONNX Runtime 이 ABI 하나에 20~30MB 다).
         ndk { abiFilters += listOf("arm64-v8a") }
     }

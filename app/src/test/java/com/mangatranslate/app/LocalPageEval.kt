@@ -5,7 +5,6 @@ import android.graphics.BitmapFactory
 import android.graphics.Typeface
 import com.mangatranslate.app.model.Placement
 import com.mangatranslate.app.model.SourceLang
-import com.mangatranslate.app.ocr.paddle.PaddleModels
 import com.mangatranslate.app.ocr.paddle.PaddleOcrEngine
 import com.mangatranslate.app.render.PageRenderer
 import com.mangatranslate.app.text.RegionGrouper
@@ -33,11 +32,9 @@ class LocalPageEval {
     @Test fun `read and redraw one real page`() {
         val path = System.getenv("OCR_EVAL_IMAGE")
         assumeTrue("set OCR_EVAL_IMAGE to run", !path.isNullOrBlank())
-        val lang = if (System.getenv("OCR_EVAL_LANG") == "JA") SourceLang.JA else SourceLang.EN
+        val lang = runCatching { SourceLang.valueOf(System.getenv("OCR_EVAL_LANG") ?: "EN") }.getOrDefault(SourceLang.EN)
         val bitmap = BitmapFactory.decodeFile(path)!!.copy(Bitmap.Config.ARGB_8888, false)
-        val engine = PaddleOcrEngine {
-            PaddleModels(File("src/main/assets/ocr/det.onnx").readBytes(), File("src/main/assets/ocr/rec_en.onnx").readBytes())
-        }
+        val engine = PaddleOcrEngine { name -> File("src/main/assets/ocr/$name").readBytes() }
 
         val started = System.currentTimeMillis()
         val blocks = runBlocking { engine.read(bitmap, lang) }
@@ -46,8 +43,9 @@ class LocalPageEval {
         val placements = regions.map { region ->
             val sentence = TextCleaner.clean(region.lines, lang)
             report.append("${region.box} lh=${region.lineHeight} | $sentence\n")
-            // 한국어 번역은 보통 영어 원문보다 짧다. 비슷한 길이의 임시 글로 자리를 본다.
-            val filler = "번역된 문장이 여기에 들어갑니다 ".repeat(8).take((sentence.length * 0.6).toInt().coerceAtLeast(2)).trim()
+            // 한국어 번역은 영어 원문보다는 짧고, 한자 원문보다는 길다. 비슷한 길이의 임시 글로 자리를 본다.
+            val ratio = if (lang == SourceLang.EN) 0.6 else 1.6
+            val filler = "번역된 문장이 여기에 들어갑니다 ".repeat(8).take((sentence.length * ratio).toInt().coerceAtLeast(2)).trim()
             Placement(region.box, filler, region.lineHeight)
         }
         val out = File("build/eval").apply { mkdirs() }

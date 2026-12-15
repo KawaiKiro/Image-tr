@@ -23,6 +23,7 @@ fun FailReason.message(): Int = when (this) {
 fun SourceLang.label(): Int = when (this) {
     SourceLang.EN -> R.string.lang_en
     SourceLang.JA -> R.string.lang_ja
+    SourceLang.ZH -> R.string.lang_zh
 }
 
 /** 묶음 id(`yyyyMMdd_HHmmss`)를 읽기 좋은 날짜로 바꾼다. 형식이 다르면 그대로 돌려준다. */

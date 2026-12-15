@@ -6,7 +6,7 @@ import kotlin.math.min
 
 /** 원문 언어. [deepl] 은 DeepL 의 source_lang 값. */
 @Serializable
-enum class SourceLang(val deepl: String) { EN("EN"), JA("JA") }
+enum class SourceLang(val deepl: String) { EN("EN"), JA("JA"), ZH("ZH") }
 
 /** 이미지 픽셀 좌표의 사각형. right/bottom 은 포함하지 않는 끝. */
 data class Box(val left: Int, val top: Int, val right: Int, val bottom: Int) {

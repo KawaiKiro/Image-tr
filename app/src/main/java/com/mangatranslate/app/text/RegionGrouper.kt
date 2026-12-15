@@ -10,6 +10,7 @@ import kotlin.math.min
 /** 인식 블록을 말풍선 단위로 묶고, 잡음을 버리고, 읽는 순서로 늘어놓는다. */
 object RegionGrouper {
     private const val MERGE_FACTOR = 0.6
+    private const val VERTICAL_RATIO = 1.5
 
     fun group(blocks: List<OcrBlock>, lang: SourceLang): List<TextRegion> {
         val regions = cluster(blocks).map { toRegion(it, lang) }.filter { isText(it, lang) }
@@ -35,7 +36,13 @@ object RegionGrouper {
     }
 
     private fun toRegion(group: List<OcrBlock>, lang: SourceLang): TextRegion {
-        val ordered = rows(group.map { TextRegion(it.box, it.lines, it.lineHeight) }).flatMap { inRow(it, lang) }
+        val parts = group.map { TextRegion(it.box, it.lines, it.lineHeight) }
+        val ordered = if (lang == SourceLang.ZH && mostlyColumns(group)) {
+            // 세로쓰기: 줄의 길이와 상관없이 오른쪽 줄부터 읽는다.
+            parts.sortedWith(compareByDescending<TextRegion> { it.box.right }.thenBy { it.box.top })
+        } else {
+            rows(parts).flatMap { inRow(it, lang) }
+        }
         val box = ordered.map { it.box }.reduce(Box::union)
         return TextRegion(box, ordered.flatMap { it.lines }, group.sumOf { it.lineHeight } / group.size)
     }
@@ -45,6 +52,13 @@ object RegionGrouper {
         """(https?://|www\.|(^|\s)@\w{3,}|[\w-]+\.(com|net|org|moe|io|co|jp|kr|me|xyz|info|tv|gg|cc|to|site|app|dev|blog|art|club|online)\b)""",
         RegexOption.IGNORE_CASE,
     )
+
+    /**
+     * 글줄 하나가 블록 하나로 오는 인식기(PP-OCR)에서, 세로로 긴 글줄이 절반을 넘으면 세로쓰기로 본다.
+     * 한 글자짜리 줄은 정사각형에 가까워 어느 쪽으로도 세지 않는다.
+     */
+    private fun mostlyColumns(group: List<OcrBlock>): Boolean =
+        group.count { it.box.height >= VERTICAL_RATIO * it.box.width } * 2 > group.size
 
     private fun isText(r: TextRegion, lang: SourceLang): Boolean {
         if (r.lines.any { credit.containsMatchIn(it) }) return false
